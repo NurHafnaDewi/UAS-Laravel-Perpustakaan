@@ -32,20 +32,42 @@ class AnggotaController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
-    {
-        $request->validate([
-            'nama' => 'required',
-            'alamat' => 'required',
-            'no_hp' => 'required',
-            'email' => 'required|email|unique:anggotas,email',
-        ]);
+   public function store(Request $request)
+{
+    $validated = $request->validate([
+        'nama' => [
+            'required',
+            'regex:/^[a-zA-Z\s]+$/'
+        ],
+        'alamat' => 'required',
+        'no_hp' => [
+            'required',
+            'regex:/^(\+62|08)[0-9]{8,11}$/'
+        ],
+        'email' => [
+            'required',
+            'email',
+            'unique:anggotas,email'
+        ],
+    ], [
+        'nama.required' => 'Nama wajib diisi.',
+        'nama.regex' => 'Nama hanya boleh berisi huruf dan spasi.',
 
-        Anggota::create($request->all());
+        'alamat.required' => 'Alamat wajib diisi.',
 
-        return redirect()->route('anggota.index')
-                ->with('success', 'Data anggota berhasil ditambahkan.');
-    }
+        'no_hp.required' => 'Nomor HP wajib diisi.',
+        'no_hp.regex' => 'Nomor HP harus diawali 08 atau +62 dan panjang 10-13 digit.',
+
+        'email.required' => 'Email wajib diisi.',
+        'email.email' => 'Format email tidak valid.',
+        'email.unique' => 'Email sudah digunakan.',
+    ]);
+
+    Anggota::create($validated);
+
+    return redirect()->route('anggota.index')
+            ->with('success', 'Data anggota berhasil ditambahkan.');
+}
     /**
      * Display the specified resource.
      */
@@ -68,22 +90,43 @@ class AnggotaController extends Controller
      * Update the specified resource in storage.
      */
     public function update(Request $request, string $id)
-    {
-        $request->validate([
-            'nama' => 'required',
-            'alamat' => 'required',
-            'no_hp' => 'required',
-            'email' => 'required|email|unique:anggotas,email,' . $id,
-        ]);
+{
+    $validated = $request->validate([
+        'nama' => [
+            'required',
+            'regex:/^[a-zA-Z\s]+$/'
+        ],
+        'alamat' => 'required',
+        'no_hp' => [
+            'required',
+            'regex:/^(\+62|08)[0-9]{8,11}$/'
+        ],
+        'email' => [
+            'required',
+            'email',
+            'unique:anggotas,email,' . $id
+        ],
+    ], [
+        'nama.required' => 'Nama wajib diisi.',
+        'nama.regex' => 'Nama hanya boleh berisi huruf dan spasi.',
 
-        $anggota = Anggota::findOrFail($id);
+        'alamat.required' => 'Alamat wajib diisi.',
 
-        $anggota->update($request->all());
+        'no_hp.required' => 'Nomor HP wajib diisi.',
+        'no_hp.regex' => 'Nomor HP harus diawali 08 atau +62 dan panjang 10-13 digit.',
 
-        return redirect()->route('anggota.index')
-                ->with('success', 'Data anggota berhasil diubah.');
-    }
+        'email.required' => 'Email wajib diisi.',
+        'email.email' => 'Format email tidak valid.',
+        'email.unique' => 'Email sudah digunakan.',
+    ]);
 
+    $anggota = Anggota::findOrFail($id);
+
+    $anggota->update($validated);
+
+    return redirect()->route('anggota.index')
+            ->with('success', 'Data anggota berhasil diubah.');
+}
     /**
      * Remove the specified resource from storage.
      */
